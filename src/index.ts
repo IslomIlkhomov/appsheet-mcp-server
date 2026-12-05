@@ -35,7 +35,7 @@ async function main(): Promise<void> {
   // Create MCP server
   const server = new McpServer({
     name: "appsheet-mcp-server",
-    version: "1.0.4",
+    version: "1.0.5",
   });
 
   // Register all tools and resources
