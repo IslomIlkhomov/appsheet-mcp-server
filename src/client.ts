@@ -19,6 +19,30 @@ export class AppSheetClient {
     this.apiKey = config.apiKey;
   }
 
+  /** Fetch table metadata without reading any rows. */
+  async listTables(): Promise<string[]> {
+    const response = await fetch(this.baseUrl, {
+      method: "GET",
+      headers: { ApplicationAccessKey: this.apiKey },
+      redirect: "error",
+    });
+    if (!response.ok) {
+      throw new Error(`AppSheet table discovery failed (HTTP ${response.status})`);
+    }
+
+    const data = await response.json();
+    if (!Array.isArray(data?.Tables)) {
+      throw new Error("AppSheet table discovery response is missing the Tables array");
+    }
+    return data.Tables.map((table: { name?: string; id?: string } | null) => {
+      const name = table?.name || table?.id;
+      if (typeof name !== "string" || !name.trim()) {
+        throw new Error("AppSheet returned a table without a name or ID");
+      }
+      return name;
+    });
+  }
+
   /** Make a request to the AppSheet API */
   private async request(
     table: string,

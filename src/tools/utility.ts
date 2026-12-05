@@ -4,7 +4,7 @@
 
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { getAppConfig, listApps, loadConfig } from "../config.js";
+import { configuredTableSummary, getAppConfig, listApps } from "../config.js";
 
 export function registerUtilityTools(server: McpServer): void {
   // ── Get App Info ───────────────────────────────────────────
@@ -32,8 +32,7 @@ export function registerUtilityTools(server: McpServer): void {
                   name: currentName,
                   appId: config.appId,
                   region: config.region,
-                  tables: config.tables ?? [],
-                  tableCount: config.tables?.length ?? 0,
+                  ...configuredTableSummary(config),
                   apiKeyConfigured: true,
                   totalAppsConfigured: appNames.length,
                 },

@@ -5,13 +5,13 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { AppSheetClient } from "../client.js";
-import { getAppConfig, listApps, loadConfig } from "../config.js";
+import { configuredTableSummary, getAppConfig, loadConfig } from "../config.js";
 
 export function registerSchemaTools(server: McpServer): void {
   // ── List Apps ──────────────────────────────────────────────
   server.tool(
     "appsheet_list_apps",
-    "List all configured AppSheet apps with their regions and table counts.",
+    "List configured apps. Table counts reflect local configuration only. Call appsheet_list_tables for live discovery.",
     {},
     async () => {
       try {
@@ -20,8 +20,7 @@ export function registerSchemaTools(server: McpServer): void {
           name,
           appId: app.appId,
           region: app.region,
-          tables: app.tables ?? [],
-          tableCount: app.tables?.length ?? 0,
+          ...configuredTableSummary(app),
         }));
 
         return {
@@ -49,7 +48,7 @@ export function registerSchemaTools(server: McpServer): void {
   // ── List Tables ────────────────────────────────────────────
   server.tool(
     "appsheet_list_tables",
-    "List table names configured for an AppSheet app.",
+    "Discover live table names for an AppSheet app. Falls back to configured names if live discovery fails.",
     {
       app: z
         .string()
@@ -59,24 +58,21 @@ export function registerSchemaTools(server: McpServer): void {
     async ({ app }) => {
       try {
         const config = getAppConfig(app);
-        const tables = config.tables ?? [];
-
-        if (tables.length === 0) {
-          return {
-            content: [
-              {
-                type: "text" as const,
-                text: "No tables configured. Add table names to your config to enable schema discovery, or use appsheet_describe_table to probe a specific table.",
-              },
-            ],
-          };
+        let tables: string[];
+        let source = "live";
+        try {
+          tables = await new AppSheetClient(config).listTables();
+        } catch (error) {
+          if (!config.tables?.length) throw error;
+          tables = config.tables;
+          source = "configured";
         }
 
         return {
           content: [
             {
               type: "text" as const,
-              text: JSON.stringify({ tables }, null, 2),
+              text: JSON.stringify({ source, tableCount: tables.length, tables }, null, 2),
             },
           ],
         };
