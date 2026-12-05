@@ -26,7 +26,7 @@ export function loadConfig(): MultiAppConfig {
   if (appId && apiKey) {
     const region = (process.env.APPSHEET_REGION || "global") as AppConfig["region"];
     const tables = process.env.APPSHEET_TABLES
-      ? process.env.APPSHEET_TABLES.split(",").map((t) => t.trim())
+      ? process.env.APPSHEET_TABLES.split(",").map((t) => t.trim()).filter(Boolean)
       : undefined;
 
     _config = {
@@ -117,4 +117,15 @@ export function listApps(): string[] {
 /** Check if debug mode is enabled */
 export function isDebug(): boolean {
   return process.env.APPSHEET_DEBUG === "true";
+}
+
+/** Local configuration is only a hint. The live list may include other tables. */
+export function configuredTableSummary(app: AppConfig) {
+  const tables = app.tables ?? [];
+  return {
+    tables,
+    tableCount: tables.length || null,
+    tableSource: tables.length ? "configured" : "unknown",
+    tableDiscovery: "Call appsheet_list_tables for the live table list.",
+  };
 }

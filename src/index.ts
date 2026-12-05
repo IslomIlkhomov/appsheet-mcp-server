@@ -27,7 +27,7 @@ async function main(): Promise<void> {
     console.error(`[AppSheet MCP] Loaded ${appCount} app(s)`);
     for (const [name, app] of Object.entries(config.apps)) {
       console.error(
-        `[AppSheet MCP]   → ${name}: ${app.appId} (${app.region}, ${app.tables?.length ?? 0} tables)`
+        `[AppSheet MCP]   → ${name}: ${app.appId} (${app.region}, ${app.tables?.length ?? 0} configured tables)`
       );
     }
   }

@@ -3,7 +3,7 @@
  */
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { loadConfig, getAppConfig } from "../config.js";
+import { configuredTableSummary, loadConfig, getAppConfig } from "../config.js";
 
 export function registerSchemaResources(server: McpServer): void {
   // Register a resource for each configured app's schema
@@ -26,6 +26,7 @@ export function registerSchemaResources(server: McpServer): void {
           app: name,
           appId: appConfig.appId,
           region: appConfig.region,
+          ...configuredTableSummary(appConfig),
           tables: (appConfig.tables ?? []).map((tableName) => ({
             name: tableName,
             // Column details require a Find call — see appsheet_describe_table tool
